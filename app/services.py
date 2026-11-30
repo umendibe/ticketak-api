@@ -1,6 +1,6 @@
 """Negozio-logika: ticketen CRUD-a eta egoera-aldaketen arauak."""
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, or_, select
 from sqlalchemy.orm import Session
 
 from . import models, schemas
@@ -41,16 +41,41 @@ def create_ticket(db: Session, data: schemas.TicketCreate) -> models.Ticket:
     return ticket
 
 
+def _search_condition(term: str) -> ColumnElement[bool]:
+    """Tituluan edo deskribapenean `term` bilatzeko baldintza.
+
+    `%` eta `_` komodinak literaltzat hartzen dira (`autoescape=True`).
+    """
+
+    return or_(
+        models.Ticket.title.icontains(term, autoescape=True),
+        models.Ticket.description.icontains(term, autoescape=True),
+    )
+
+
 def list_tickets(
     db: Session,
     status: models.TicketStatus | None = None,
     priority: models.TicketPriority | None = None,
+    q: str | None = None,
 ) -> list[models.Ticket]:
+    """Ticketak zerrendatu, iragazki hautazkoekin.
+
+    `q` zuriunez inguratuta badator, kendu egiten da; hutsa bada ez da
+    iragazkirik aplikatzen. Bilaketa tituluan eta deskribapenean egiten da,
+    maiuskulak/minuskulak bereizi gabe.
+    """
+
     stmt = select(models.Ticket).order_by(models.Ticket.id)
     if status is not None:
         stmt = stmt.where(models.Ticket.status == status)
     if priority is not None:
         stmt = stmt.where(models.Ticket.priority == priority)
+
+    term = q.strip() if q is not None else ""
+    if term:
+        stmt = stmt.where(_search_condition(term))
+
     return list(db.scalars(stmt).all())
 
 

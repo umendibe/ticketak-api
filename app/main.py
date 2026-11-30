@@ -39,8 +39,9 @@ def list_tickets(
     db: DbSession,
     status: models.TicketStatus | None = None,
     priority: models.TicketPriority | None = None,
+    q: str | None = None,
 ) -> list[models.Ticket]:
-    return services.list_tickets(db, status=status, priority=priority)
+    return services.list_tickets(db, status=status, priority=priority, q=q)
 
 
 @app.get("/tickets/{ticket_id}", response_model=schemas.TicketRead)
