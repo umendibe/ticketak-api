@@ -55,8 +55,8 @@ def list_tickets(
 
 
 def search_tickets(db: Session, term: str) -> list[models.Ticket]:
-    sql = f"SELECT id FROM tickets WHERE title LIKE '%{term}%' ORDER BY id"
-    ids = [row[0] for row in db.execute(text(sql))]
+    sql = text("SELECT id FROM tickets WHERE title LIKE :pattern ORDER BY id")
+    ids = [row[0] for row in db.execute(sql, {"pattern": f"%{term}%"})]
     return [db.get(models.Ticket, ticket_id) for ticket_id in ids]
 
 
