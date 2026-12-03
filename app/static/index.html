@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="eu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ticketak · API proba</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Ticketak</h1>
+      <p class="subtitle">APIaren proba-tresna</p>
+    </div>
+    <nav class="links">
+      <a href="/docs" target="_blank" rel="noreferrer">Swagger</a>
+      <a href="/health" target="_blank" rel="noreferrer">/health</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="api-warning" class="warning" role="alert" hidden></div>
+
+    <section class="card">
+      <h2>Ticketa berria</h2>
+      <form id="create-form" class="grid-form">
+        <label class="full">
+          Titulua *
+          <input
+            name="title"
+            required
+            minlength="3"
+            maxlength="120"
+            placeholder="Adibidez: Ordainketa ez da egiten"
+            autocomplete="off"
+          />
+        </label>
+        <label class="full">
+          Deskribapena
+          <textarea
+            name="description"
+            rows="2"
+            maxlength="2000"
+            placeholder="Xehetasunik badago"
+          ></textarea>
+        </label>
+        <label>
+          Egoera
+          <select name="status">
+            <option value="open" selected>open</option>
+            <option value="in_progress">in_progress</option>
+            <option value="blocked">blocked</option>
+            <option value="closed">closed</option>
+          </select>
+        </label>
+        <label>
+          Lehentasuna
+          <select name="priority">
+            <option value="low">low</option>
+            <option value="medium" selected>medium</option>
+            <option value="high">high</option>
+            <option value="urgent">urgent</option>
+          </select>
+        </label>
+        <label>
+          Esleitua
+          <input name="assignee" maxlength="80" placeholder="Ane" autocomplete="off" />
+        </label>
+        <div class="actions">
+          <button type="submit" class="primary">Sortu</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Bilaketa eta iragazkiak</h2>
+      <form id="filter-form" class="filter-form">
+        <label class="grow">
+          Bilaketa (titulua edo deskribapena)
+          <input
+            name="q"
+            type="search"
+            placeholder="Adibidez: ordainketa, 100%, ticket_a"
+            autocomplete="off"
+          />
+        </label>
+        <label>
+          Egoera
+          <select name="status">
+            <option value="">Guztiak</option>
+            <option value="open">open</option>
+            <option value="in_progress">in_progress</option>
+            <option value="blocked">blocked</option>
+            <option value="closed">closed</option>
+          </select>
+        </label>
+        <label>
+          Lehentasuna
+          <select name="priority">
+            <option value="">Guztiak</option>
+            <option value="low">low</option>
+            <option value="medium">medium</option>
+            <option value="high">high</option>
+            <option value="urgent">urgent</option>
+          </select>
+        </label>
+        <div class="actions">
+          <button type="submit" class="primary">Bilatu</button>
+          <button type="reset" class="ghost">Garbitu</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="list-head">
+        <h2>Tiketak</h2>
+        <div class="list-tools">
+          <span id="count" class="muted"></span>
+          <button type="button" id="refresh" class="ghost small">Berritu</button>
+        </div>
+      </div>
+
+      <div id="message" class="message" role="status" aria-live="polite" hidden></div>
+
+      <div class="table-wrap">
+        <table id="tickets-table" hidden>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Titulua</th>
+              <th>Egoera</th>
+              <th>Lehentasuna</th>
+              <th>Esleitua</th>
+              <th>Sortua</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tickets-body"></tbody>
+        </table>
+        <p id="empty" class="empty" hidden>Ez da ticketik aurkitu.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="list-head">
+        <h2>API deiak</h2>
+        <button type="button" id="clear-log" class="ghost small">Garbitu</button>
+      </div>
+      <pre id="log">Oraindik API deirik ez.</pre>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

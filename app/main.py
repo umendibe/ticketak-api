@@ -1,12 +1,17 @@
 """FastAPI aplikazioa: ticketak kudeatzeko APIa."""
 
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Response, status
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
 from . import models, schemas, services
 from .db import get_db
+
+STATIC_DIR = Path(__file__).parent / "static"
 
 app = FastAPI(
     title="ticketak-api",
@@ -14,7 +19,16 @@ app = FastAPI(
     version="0.1.0",
 )
 
+app.mount("/ui", StaticFiles(directory=STATIC_DIR, html=True), name="ui")
+
 DbSession = Annotated[Session, Depends(get_db)]
+
+
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    """Erroko bideak proba-interfazea irekitzen du."""
+
+    return RedirectResponse(url="/ui/")
 
 
 @app.get("/health")

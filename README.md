@@ -19,8 +19,28 @@ uvicorn app.main:app --reload
 ```
 
 - APIa: <http://127.0.0.1:8000>
+- APIa probatzeko web interfazea: <http://127.0.0.1:8000/ui/>
 - Dokumentazio interaktiboa: <http://127.0.0.1:8000/docs>
 - Osasun-egiaztapena: <http://127.0.0.1:8000/health>
+
+## Web interfazea
+
+`/ui/` bidean APIa eskuz probatzeko orri bat dago (HTML/CSS/JS hutsa, build
+urratsik eta kanpoko dependentziarik gabe):
+
+- Ticketak sortu, zerrendatu eta ezabatu.
+- `q` bidez bilatu (titulua eta deskribapena) eta `status`/`priority`
+  iragazkiekin konbinatu.
+- Egoera aldatu `PATCH` bidez: APIak `422` itzultzen badu, mezua pantailan
+  agertzen da.
+- Behealdeko panelean azken API deien metodoa, URLa, kodea eta gorputza
+  ikusten dira.
+
+> **Oharra:** UIa FastAPI berak zerbitzatzen du. Ez ireki
+> `app/static/index.html` zuzenean (`file://`) ez eta beste zerbitzari
+> estatiko batekin (adibidez Live Server): orduan `POST /tickets` ez da
+> FastAPIra iristen eta `405 Method Not Allowed` jasoko duzu. Erabili
+> <http://127.0.0.1:8000/ui/>.
 
 ## Endpointak
 
@@ -28,7 +48,7 @@ uvicorn app.main:app --reload
 |---|---|---|
 | `GET` | `/health` | Zerbitzuaren egoera |
 | `POST` | `/tickets` | Ticket berria sortu (`201`) |
-| `GET` | `/tickets?status=&priority=` | Ticketak zerrendatu eta iragazi |
+| `GET` | `/tickets?q=&status=&priority=` | Ticketak zerrendatu, bilatu eta iragazi |
 | `GET` | `/tickets/{id}` | Ticket bat lortu (`404` ez bada) |
 | `PATCH` | `/tickets/{id}` | Eremu batzuk eguneratu |
 | `DELETE` | `/tickets/{id}` | Ticket-a ezabatu (`204`) |
@@ -73,7 +93,8 @@ ticketak-api/
 │   ├── models.py      # SQLAlchemy modeloak
 │   ├── schemas.py     # Pydantic eskemak
 │   ├── services.py    # negozio-logika
-│   └── db.py          # datu-basearen konexioa
+│   ├── db.py          # datu-basearen konexioa
+│   └── static/        # APIa probatzeko web interfazea (`/ui/`)
 ├── tests/
 │   ├── conftest.py
 │   ├── test_tickets.py
