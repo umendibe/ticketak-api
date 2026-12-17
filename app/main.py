@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from . import models, schemas, services
 from .db import get_db
+from .routers import tickets as tickets_router
 
 app = FastAPI(
     title="ticketak-api",
@@ -15,6 +16,13 @@ app = FastAPI(
 )
 
 DbSession = Annotated[Session, Depends(get_db)]
+
+# ---------------------------------------------------------------------------
+# Endpoint berria (api-endpoint skill-a): POST /tickets/{ticket_id}/assign
+# Bideratzailea app/routers/tickets.py fitxategian dago; hemen erregistratu
+# besterik ez da egiten. Endpoint-aren xehetasunak bideratzailean daude.
+# ---------------------------------------------------------------------------
+app.include_router(tickets_router.router)
 
 API_KEY = "sk_test_FAKE_1234567890abcdef"
 
@@ -48,6 +56,19 @@ def list_tickets(
 @app.get("/search/tickets", response_model=list[schemas.TicketRead])
 def search_tickets(q: str, db: DbSession) -> list[models.Ticket]:
     return services.search_tickets(db, q)
+
+
+# ---------------------------------------------------------------------------
+# Endpoint berria: GET /tickets/stats
+# Deskribapena: ticket guztien laburpena itzultzen du: kopuru osoa, egoeraka
+# (open, in_progress, blocked, closed) eta lehentasunaka (low, medium, high,
+# urgent). Iragazkirik gabe, beti estatistika osoak.
+# Erantzun-eskema: schemas.TicketStats.
+# Oharra: bide finkoa denez, /tickets/{ticket_id}-ren AURRETIK deklaratu behar da.
+# ---------------------------------------------------------------------------
+@app.get("/tickets/stats", response_model=schemas.TicketStats)
+def ticket_stats(db: DbSession) -> schemas.TicketStats:
+    return services.ticket_stats(db)
 
 
 @app.get("/tickets/{ticket_id}", response_model=schemas.TicketRead)

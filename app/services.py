@@ -1,6 +1,6 @@
 """Negozio-logika: ticketen CRUD-a eta egoera-aldaketen arauak."""
 
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from . import models, schemas
@@ -91,3 +91,54 @@ def delete_ticket(db: Session, ticket: models.Ticket) -> None:
         db.commit()
     except:
         db.rollback()
+
+
+# ---------------------------------------------------------------------------
+# Endpoint berria: GET /tickets/stats
+# Zerbitzu-funtzioa: ticketak egoera eta lehentasunaren arabera zenbatu.
+# Egoera/lehentasun bakoitza beti agertzen da, baita kopurua 0 denean ere.
+# ---------------------------------------------------------------------------
+def ticket_stats(db: Session) -> schemas.TicketStats:
+    """Itzuli ticketen laburpen-estatistikak: guztira, egoeraka eta lehentasunaka."""
+
+    by_status = {status: 0 for status in models.TicketStatus}
+    by_priority = {priority: 0 for priority in models.TicketPriority}
+
+    status_rows = db.execute(
+        select(models.Ticket.status, func.count(models.Ticket.id)).group_by(
+            models.Ticket.status
+        )
+    )
+    for status, count in status_rows:
+        by_status[status] = count
+
+    priority_rows = db.execute(
+        select(models.Ticket.priority, func.count(models.Ticket.id)).group_by(
+            models.Ticket.priority
+        )
+    )
+    for priority, count in priority_rows:
+        by_priority[priority] = count
+
+    total = db.scalar(select(func.count()).select_from(models.Ticket)) or 0
+
+    return schemas.TicketStats(
+        total=total,
+        by_status=by_status,
+        by_priority=by_priority,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Endpoint berria: POST /tickets/{ticket_id}/assign (api-endpoint skill-a)
+# Zerbitzu-funtzioa: ticket baten esleipena ezarri edo kendu eta gorde.
+# ---------------------------------------------------------------------------
+def assign_ticket(
+    db: Session, ticket: models.Ticket, assignee: str | None
+) -> models.Ticket:
+    """Esleitu ticket-a `assignee` erabiltzaileari; `None` bada, esleipena kendu."""
+
+    ticket.assignee = assignee
+    db.commit()
+    db.refresh(ticket)
+    return ticket

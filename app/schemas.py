@@ -63,3 +63,39 @@ class TicketRead(TicketBase):
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+# ---------------------------------------------------------------------------
+# Endpoint berria: GET /tickets/stats
+# Erantzun-eskema: ticketen laburpen-estatistikak (ez du modelorik zuzenean).
+# ---------------------------------------------------------------------------
+class TicketStats(BaseModel):
+    """Ticketen laburpen-estatistikak: guztira eta egoera/lehentasun bidezko kopuruak."""
+
+    total: int = Field(ge=0)
+    by_status: dict[TicketStatus, int]
+    by_priority: dict[TicketPriority, int]
+
+
+# ---------------------------------------------------------------------------
+# Endpoint berria: POST /tickets/{ticket_id}/assign (api-endpoint skill-a)
+# Eskaera-eskema: ticket bat erabiltzaile bati esleitzeko gorputza.
+# `assignee: null` edo testu hutsa bidaltzeak esleipena kentzen du.
+# ---------------------------------------------------------------------------
+class TicketAssign(BaseModel):
+    """Esleipen-eskaeraren gorputza: `assignee` derrigorrezkoa da (null baimenduta)."""
+
+    assignee: str | None = Field(
+        ...,
+        max_length=80,
+        examples=["ane"],
+        description="Ticket-a esleituko zaion erabiltzailea; null bada, esleipena kentzen da.",
+    )
+
+    @field_validator("assignee", mode="before")
+    @classmethod
+    def blank_assignee_to_none(cls, value):
+        if isinstance(value, str):
+            value = value.strip()
+            return value or None
+        return value

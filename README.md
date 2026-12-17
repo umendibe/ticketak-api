@@ -29,6 +29,8 @@ uvicorn app.main:app --reload
 | `GET` | `/health` | Zerbitzuaren egoera |
 | `POST` | `/tickets` | Ticket berria sortu (`201`) |
 | `GET` | `/tickets?status=&priority=` | Ticketak zerrendatu eta iragazi |
+| `GET` | `/tickets/stats` | Ticketen laburpen-estatistikak (guztira, egoeraka, lehentasunaka) |
+| `POST` | `/tickets/{id}/assign` | Ticket bat erabiltzaile bati esleitu edo esleipena kendu |
 | `GET` | `/tickets/{id}` | Ticket bat lortu (`404` ez bada) |
 | `PATCH` | `/tickets/{id}` | Eremu batzuk eguneratu |
 | `DELETE` | `/tickets/{id}` | Ticket-a ezabatu (`204`) |
@@ -73,6 +75,8 @@ ticketak-api/
 │   ├── models.py      # SQLAlchemy modeloak
 │   ├── schemas.py     # Pydantic eskemak
 │   ├── services.py    # negozio-logika
+│   ├── routers/
+│   │   └── tickets.py # endpoint berria: POST /tickets/{id}/assign
 │   └── db.py          # datu-basearen konexioa
 ├── tests/
 │   ├── conftest.py
