@@ -6,6 +6,32 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .models import TicketPriority, TicketStatus
 
+MAX_TAGS = 5
+MAX_TAG_LENGTH = 30
+
+
+def normalize_tags(value):
+    """Etiketak normalizatu: minuskulak, espazioak kenduta eta bikoiztuak ezabatuta."""
+
+    if value is None or not isinstance(value, list):
+        return value
+
+    normalized: list[str] = []
+    for raw in value:
+        if not isinstance(raw, str):
+            return value
+        tag = raw.strip().lower()
+        if not tag or len(tag) > MAX_TAG_LENGTH:
+            raise ValueError(
+                f"Etiketa bakoitzak 1–{MAX_TAG_LENGTH} karaktere izan behar ditu"
+            )
+        if tag not in normalized:
+            normalized.append(tag)
+
+    if len(normalized) > MAX_TAGS:
+        raise ValueError(f"Gehienez {MAX_TAGS} etiketa onartzen dira")
+    return normalized
+
 
 class TicketBase(BaseModel):
     title: str = Field(min_length=3, max_length=120)
@@ -13,6 +39,12 @@ class TicketBase(BaseModel):
     status: TicketStatus = TicketStatus.open
     priority: TicketPriority = TicketPriority.medium
     assignee: str | None = Field(default=None, max_length=80)
+    tags: list[str] = Field(default_factory=list)
+
+    @field_validator("tags", mode="before")
+    @classmethod
+    def normalize_tag_list(cls, value):
+        return normalize_tags(value)
 
     @field_validator("title", "description", mode="before")
     @classmethod
@@ -40,6 +72,12 @@ class TicketUpdate(BaseModel):
     status: TicketStatus | None = None
     priority: TicketPriority | None = None
     assignee: str | None = Field(default=None, max_length=80)
+    tags: list[str] | None = None
+
+    @field_validator("tags", mode="before")
+    @classmethod
+    def normalize_tag_list(cls, value):
+        return normalize_tags(value)
 
     @field_validator("title", "description", mode="before")
     @classmethod

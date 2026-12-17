@@ -2,7 +2,7 @@
 
 Laguntza-txartelen kudeaketarako API didaktikoa: **FastAPI + SQLite + pytest**.
 
-Proiektu hau DAW 2. mailako AA tailerrerako starter repo-a da. Baseline-ak ticketen CRUD-a, egoera-aldaketak eta iragazketak lantzen ditu. **Etiketak (tags) ez daude** baseline honetan.
+Proiektu hau DAW 2. mailako AA tailerrerako starter repo-a da. Baseline-ak ticketen CRUD-a, egoera-aldaketak, iragazketak eta **etiketak (tags)** lantzen ditu.
 
 ## Azkar hasteko
 
@@ -28,7 +28,7 @@ uvicorn app.main:app --reload
 |---|---|---|
 | `GET` | `/health` | Zerbitzuaren egoera |
 | `POST` | `/tickets` | Ticket berria sortu (`201`) |
-| `GET` | `/tickets?status=&priority=` | Ticketak zerrendatu eta iragazi |
+| `GET` | `/tickets?status=&priority=&tag=` | Ticketak zerrendatu eta iragazi (etiketaz ere bai) |
 | `GET` | `/tickets/stats` | Ticketen laburpen-estatistikak (guztira, egoeraka, lehentasunaka) |
 | `POST` | `/tickets/{id}/assign` | Ticket bat erabiltzaile bati esleitu edo esleipena kendu |
 | `GET` | `/tickets/{id}` | Ticket bat lortu (`404` ez bada) |
@@ -45,13 +45,22 @@ curl -X POST http://127.0.0.1:8000/tickets \
     "description": "Ordainketa egitean errore orokorra itzultzen da.",
     "status": "open",
     "priority": "urgent",
-    "assignee": "ane"
+    "assignee": "ane",
+    "tags": ["BUG", " ordainketa "]
   }'
 ```
 
 ```bash
 curl "http://127.0.0.1:8000/tickets?status=open&priority=urgent"
+curl "http://127.0.0.1:8000/tickets?tag=bug&status=open"
 ```
+
+## Etiketak (tags)
+
+- `POST /tickets` eta `PATCH /tickets/{id}` endpoint-ek `tags: list[str]` onartzen dute.
+- `POST`-ean `tags` bidaltzen ez bada, `[]` izango da. `PATCH`-ean bidaltzen bada, zerrenda osoa ordezten du; bidaltzen ez bada, ez da aldatzen.
+- Balidazioa: gehienez 5 etiketa; bakoitzak 1–30 karaktere; minuskulaz normalizatzen dira eta espazioak kentzen dira; bikoiztuak ezabatzen dira (`["BUG", " bug "]` → `["bug"]`).
+- `GET /tickets?tag=...` iragazkiak `tag` normalizatzen du (`strip().lower()`) eta `status`/`priority` iragazkiekin konbinatu daiteke.
 
 ## Egoera-aldaketak
 
@@ -104,6 +113,6 @@ python seed.py --reset  # datu-basea ezabatu eta berriz sortu
 
 ## Oharrak
 
-- Baseline-an **ez dago etiketarik**.
+- Etiketak JSON zutabe batean gordetzen dira (`tickets.tags`).
 - Datu guztiak sintetikoak dira. Ez erabili bezero errealen daturik.
 - `AGENTS.md` fitxategiak agentearentzako arauak ditu.

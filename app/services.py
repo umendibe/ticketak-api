@@ -45,13 +45,17 @@ def list_tickets(
     db: Session,
     status: models.TicketStatus | None = None,
     priority: models.TicketPriority | None = None,
+    tag: str | None = None,
 ) -> list[models.Ticket]:
     stmt = select(models.Ticket).order_by(models.Ticket.id)
     if status is not None:
         stmt = stmt.where(models.Ticket.status == status)
     if priority is not None:
         stmt = stmt.where(models.Ticket.priority == priority)
-    return list(db.scalars(stmt).all())
+    tickets = list(db.scalars(stmt).all())
+    if tag:
+        tickets = [ticket for ticket in tickets if tag in ticket.tags]
+    return tickets
 
 
 def search_tickets(db: Session, term: str) -> list[models.Ticket]:
@@ -69,7 +73,7 @@ def update_ticket(
 ) -> models.Ticket:
     updates = data.model_dump(exclude_unset=True)
 
-    for field in ("title", "description", "status", "priority"):
+    for field in ("title", "description", "status", "priority", "tags"):
         if field in updates and updates[field] is None:
             raise ValueError(f"{field} eremua ezin da null izan")
 

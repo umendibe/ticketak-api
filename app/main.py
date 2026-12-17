@@ -49,8 +49,12 @@ def list_tickets(
     db: DbSession,
     status: models.TicketStatus | None = None,
     priority: models.TicketPriority | None = None,
+    tag: str | None = None,
 ) -> list[models.Ticket]:
-    return services.list_tickets(db, status=status, priority=priority)
+    normalized_tag = tag.strip().lower() or None if tag is not None else None
+    return services.list_tickets(
+        db, status=status, priority=priority, tag=normalized_tag
+    )
 
 
 @app.get("/search/tickets", response_model=list[schemas.TicketRead])
